@@ -1,0 +1,39 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# AWS / Secrets
+*.pem
+*.ppk
+.env
+.env.*
+
+# Java / Quarkus (Maven & Gradle)
+api/target/
+api/build/
+api/.gradle/
+*.class
+*.jar
+!**/gradle-wrapper.jar
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Enunciado local
+pedido/
+
