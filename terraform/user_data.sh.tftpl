@@ -1,0 +1,70 @@
+#!/bin/bash
+set -euxo pipefail
+
+# Redirigir logs de aprovisionamiento para diagnostico
+exec > >(tee /var/log/user-data.log | logger -t user-data -s 2>/dev/console) 2>&1
+
+# ==========================================
+# 1. SWAP DE RESPALDO (2 GB)
+# ==========================================
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# ==========================================
+# 2. INSTALACION DE JAVA 21 (CORRETTO) Y GIT
+# ==========================================
+dnf update -y
+dnf install -y java-21-amazon-corretto-devel git
+
+# ==========================================
+# 3. CLONAR MONOREPO Y COMPILAR API QUARKUS
+# ==========================================
+APP_DIR="/opt/api-restful-aws"
+rm -rf "$${APP_DIR}"
+git clone --branch "${api_repo_branch}" --single-branch "${api_repo_url}" "$${APP_DIR}"
+
+cd "$${APP_DIR}/api"
+chmod +x ./gradlew
+
+export JAVA_HOME="/usr/lib/jvm/java-21-amazon-corretto"
+export GRADLE_OPTS="-Xmx1024m -Dorg.gradle.daemon=false"
+./gradlew build -x test --no-daemon
+
+# ==========================================
+# 4. VARIABLES DE ENTORNO Y SERVICIO SYSTEMD
+# ==========================================
+cat > /etc/api-productos.env <<'ENVEOF'
+QUARKUS_HTTP_PORT=${api_port}
+DB_URL=jdbc:postgresql://${db_host}:${db_port}/${db_name}
+DB_USER=${db_user}
+DB_PASSWORD=${db_password}
+ENVEOF
+chmod 600 /etc/api-productos.env
+
+cat > /etc/systemd/system/api-productos.service <<'SERVICEEOF'
+[Unit]
+Description=API RESTful Productos (Quarkus + PostgreSQL RDS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/api-restful-aws/api
+EnvironmentFile=/etc/api-productos.env
+ExecStart=/usr/bin/java -Xms128m -Xmx512m -jar /opt/api-restful-aws/api/build/quarkus-app/quarkus-run.jar
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+SERVICEEOF
+
+systemctl daemon-reload
+systemctl enable --now api-productos.service
