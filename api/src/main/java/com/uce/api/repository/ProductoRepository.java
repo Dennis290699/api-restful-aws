@@ -1,0 +1,9 @@
+package com.uce.api.repository;
+
+import com.uce.api.entity.Producto;
+import io.quarkus.hibernate.orm.panache.PanacheRepository;
+import jakarta.enterprise.context.ApplicationScoped;
+
+@ApplicationScoped
+public class ProductoRepository implements PanacheRepository<Producto> {
+}
