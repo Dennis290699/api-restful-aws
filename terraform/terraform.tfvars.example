@@ -5,7 +5,7 @@ project_name = "api-productos"
 iniciales    = "dt"
 
 # URL publica HTTPS de tu monorepo en GitHub (subir commits antes de terraform apply)
-api_repo_url    = "https://github.com/TU_USUARIO/api-restful-aws.git"
+api_repo_url    = "https://github.com/Dennis290699/api-restful-aws.git"
 api_repo_branch = "main"
 
 # Instancias EC2
@@ -21,7 +21,7 @@ allowed_ssh_cidr = ""
 # Amazon RDS PostgreSQL (Single-AZ, privado)
 db_name              = "productosdb"
 db_username          = "postgres"
-db_password          = "CAMBIA_ESTA_CONTRASENA_SEGURA_123"
+db_password          = "password123"
 db_instance_class    = "db.t3.micro"
 db_allocated_storage = 20
 db_engine_version    = "16"
