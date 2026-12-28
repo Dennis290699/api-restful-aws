@@ -37,6 +37,8 @@ Thumbs.db
 # Enunciado local
 pedido/
 
- 
+# Instrucciones locales del agente
+AGENTS.md
+
 # CodeGraph 
 **/.codegraph/ 
