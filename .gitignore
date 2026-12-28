@@ -37,3 +37,6 @@ Thumbs.db
 # Enunciado local
 pedido/
 
+ 
+# CodeGraph 
+**/.codegraph/ 
