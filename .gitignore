@@ -39,6 +39,7 @@ pedido/
 
 # Instrucciones locales del agente
 AGENTS.md
+evidencias/CHECKLIST_EVIDENCIAS.md
 
 # CodeGraph 
 **/.codegraph/ 
