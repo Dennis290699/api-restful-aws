@@ -42,6 +42,7 @@ variable "api_port" {
 variable "api_repo_url" {
   description = "URL publica HTTPS del monorepo en GitHub para clonar api/ desde user_data"
   type        = string
+  default     = "https://github.com/Dennis290699/api-restful-aws.git"
 }
 
 variable "api_repo_branch" {
@@ -80,13 +81,14 @@ variable "db_username" {
 }
 
 variable "db_password" {
-  description = "Contrasena de PostgreSQL en Amazon RDS (minimo 8 caracteres)"
+  description = "Contrasena de PostgreSQL en Amazon RDS (vacio = genera una contrasena aleatoria segura de 16 caracteres)"
   type        = string
+  default     = ""
   sensitive   = true
 
   validation {
-    condition     = length(var.db_password) >= 8
-    error_message = "La contrasena de RDS debe tener al menos 8 caracteres."
+    condition     = var.db_password == "" || length(var.db_password) >= 8
+    error_message = "Si especifica db_password, debe tener al menos 8 caracteres (o dejelo vacio para generacion automatica)."
   }
 }
 

@@ -1,4 +1,17 @@
 # ==========================================
+# CONTRASENA AUTOMATICA SI NO SE DEFINE db_password
+# ==========================================
+resource "random_password" "db_password" {
+  count   = var.db_password == "" ? 1 : 0
+  length  = 16
+  special = false
+}
+
+locals {
+  effective_db_password = var.db_password != "" ? var.db_password : random_password.db_password[0].result
+}
+
+# ==========================================
 # DB SUBNET GROUP (EN >= 2 AZs)
 # ==========================================
 resource "aws_db_subnet_group" "rds" {
@@ -24,7 +37,7 @@ resource "aws_db_instance" "rds" {
 
   db_name  = var.db_name
   username = var.db_username
-  password = var.db_password
+  password = local.effective_db_password
   port     = 5432
 
   multi_az               = false
